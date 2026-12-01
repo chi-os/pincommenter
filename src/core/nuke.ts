@@ -21,6 +21,52 @@ export type NukePostProps = {
 const shouldIncludeComment = (comment: Comment, skipDistinguished: boolean) =>
   !skipDistinguished || !comment.isDistinguished();
 
+const applyInBatches = async (
+  comments: Comment[],
+  apply: (comment: Comment) => Promise<void>
+): Promise<unknown[]> => {
+  const errors: unknown[] = [];
+
+  for (let index = 0; index < comments.length; index += 10) {
+    const results = await Promise.allSettled(
+      comments.slice(index, index + 10).map(apply)
+    );
+    errors.push(
+      ...results
+        .filter((result) => result.status === 'rejected')
+        .map((result) => result.reason)
+    );
+  }
+
+  return errors;
+};
+
+const applyRequestedActions = async (
+  comments: Comment[],
+  shouldLock: boolean,
+  shouldRemove: boolean
+): Promise<unknown[]> => {
+  const errors: unknown[] = [];
+
+  if (shouldLock) {
+    errors.push(
+      ...(await applyInBatches(comments, async (comment) => {
+        if (!comment.locked) await comment.lock();
+      }))
+    );
+  }
+
+  if (shouldRemove) {
+    errors.push(
+      ...(await applyInBatches(comments, async (comment) => {
+        if (!comment.removed) await comment.remove();
+      }))
+    );
+  }
+
+  return errors;
+};
+
 async function* getAllCommentsInThread(
   comment: Comment,
   skipDistinguished: boolean
@@ -64,6 +110,13 @@ export async function handleNukePost(props: NukePostProps) {
       return { success: false, message: "Can't get user" };
     }
 
+    if (post.subredditId !== props.subredditId) {
+      return {
+        success: false,
+        message: 'The selected post is not in this subreddit.',
+      };
+    }
+
     const modPermissions = await user.getModPermissionsForSubreddit(
       post.subredditName
     );
@@ -96,16 +149,19 @@ export async function handleNukePost(props: NukePostProps) {
       comments.push(eachComment);
     }
 
-    if (shouldLock) {
-      await Promise.all(
-        comments.map((comment) => comment.locked || comment.lock())
+    const errors = await applyRequestedActions(
+      comments,
+      shouldLock,
+      shouldRemove
+    );
+    if (errors.length > 0) {
+      console.error(
+        new AggregateError(errors, 'Some post comment actions failed.')
       );
-    }
-
-    if (shouldRemove) {
-      await Promise.all(
-        comments.map((comment) => comment.removed || comment.remove())
-      );
+      return {
+        success: false,
+        message: `Mop partly failed: ${errors.length} action(s) could not be completed.`,
+      };
     }
 
     const verbage =
@@ -148,6 +204,13 @@ export async function handleNuke(props: NukeProps) {
       return { success: false, message: "Can't get user" };
     }
 
+    if (comment.subredditId !== props.subredditId) {
+      return {
+        success: false,
+        message: 'The selected comment is not in this subreddit.',
+      };
+    }
+
     const modPermissions = await user.getModPermissionsForSubreddit(
       comment.subredditName
     );
@@ -180,16 +243,19 @@ export async function handleNuke(props: NukeProps) {
       comments.push(eachComment);
     }
 
-    if (shouldLock) {
-      await Promise.all(
-        comments.map((comment) => comment.locked || comment.lock())
+    const errors = await applyRequestedActions(
+      comments,
+      shouldLock,
+      shouldRemove
+    );
+    if (errors.length > 0) {
+      console.error(
+        new AggregateError(errors, 'Some comment thread actions failed.')
       );
-    }
-
-    if (shouldRemove) {
-      await Promise.all(
-        comments.map((comment) => comment.removed || comment.remove())
-      );
+      return {
+        success: false,
+        message: `Mop partly failed: ${errors.length} action(s) could not be completed.`,
+      };
     }
 
     const verbage =

@@ -69,10 +69,10 @@
                 P3 -- "Nein (Erlaubt)" --> P4{"3. Keyword- & Regex-Filter:<br/>Treffer in Titel/Body?"}:::check
                 P4 --> P5{"4. MatchBehavior:<br/>Standard / Keyword / Beide?"}:::check
                 P5 -- "Keine Treffer" --> P_IGN1
-                P5 -- "Kommentare ausgewählt" --> P6[("Redis-Check:<br/>Läuft bereits Job für Post?")]:::db
+                P5 -- "Kommentare ausgewählt" -->                 P6[("Atomarer Redis-Claim:<br/>SET NX mit TTL bis nach dem Timer")]:::db
                 P6 -- "Bereits aktiv" --> P_IGN1
-                P6 -- "Neu" --> P7["Devvit Scheduler:<br/>postCommentJob in X Sekunden planen"]:::action
-                P7 --> P8[("Redis State schreiben:<br/>status: 'waiting', jobId, TTL: 24h")]:::db
+                P6 -- "Claim erhalten" --> P7["Devvit Scheduler:<br/>postCommentJob in X Sekunden planen"]:::action
+                P7 --> P8[("Redis State aktualisieren:<br/>status: 'waiting', jobId")]:::db
             end
 
             subgraph S2 ["Stufe 2: Zeitverzögerte Ausführung (Scheduler postCommentJob)"]

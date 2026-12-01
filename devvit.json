@@ -9,6 +9,30 @@
     "reddit": true,
     "redis": true
   },
+  "menu": {
+    "items": [
+      {
+        "label": "Mop Comment Thread",
+        "description": "Lock or remove a comment and its replies.",
+        "forUserType": "moderator",
+        "location": "comment",
+        "endpoint": "/internal/menu/mop-comment",
+        "postFilter": "none"
+      },
+      {
+        "label": "Mop Post Comments",
+        "description": "Lock or remove comments on a post.",
+        "forUserType": "moderator",
+        "location": "post",
+        "endpoint": "/internal/menu/mop-post",
+        "postFilter": "none"
+      }
+    ]
+  },
+  "forms": {
+    "mopComment": "/internal/form/mop-comment-submit",
+    "mopPost": "/internal/form/mop-post-submit"
+  },
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build"

@@ -15,6 +15,7 @@
     "resolveJsonModule": true,
     "strict": true,
     "isolatedModules": true,
+    "rewriteRelativeImportExtensions": true,
     "esModuleInterop": true,
     "module": "ESNext",
     "moduleResolution": "Bundler",
