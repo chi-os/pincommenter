@@ -71,6 +71,10 @@ The app stores the IDs of successfully posted comments and monitors their posts 
 
 ## Changelog
 
+### 0.2.3
+
+- Updated Devvit to 0.15.7
+
 ### 0.2.2
 
 - Updated Devvit

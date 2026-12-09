@@ -1,8 +1,12 @@
 {
   "servers": {
     "devvit": {
-      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "command": "fnm",
       "args": [
+        "exec",
+        "--using=24.18.0",
+        "--",
+        "node",
         "C:\\Users\\Adrian Kirchner\\AppData\\Roaming\\npm\\node_modules\\@devvit\\mcp\\dist\\index.js"
       ]
     }
