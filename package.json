@@ -19,14 +19,14 @@
     "node": ">=24.0.0"
   },
   "dependencies": {
-    "@devvit/web": "0.15.8",
+    "@devvit/web": "0.15.9",
     "@hono/node-server": "^2.1.12",
-    "devvit": "0.15.8",
+    "devvit": "0.15.9",
     "express": "^5.2.1",
     "hono": "5.0.4"
   },
   "devDependencies": {
-    "@devvit/start": "0.15.8",
+    "@devvit/start": "0.15.9",
     "@eslint/js": "10.0.1",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.0",
